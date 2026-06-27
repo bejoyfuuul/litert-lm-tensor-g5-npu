@@ -187,6 +187,6 @@ This repo contains **no model weights and no AOT compiler**. Bring your own `.li
 
 ## Attribution
 
-Built on Google's open-source [LiteRT](https://github.com/google-ai-edge/LiteRT) and [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) (Apache-2.0). `litert_lm_main` and `libLiteRtDispatch_GoogleTensor.so` are compiled from those sources. The scripts and documentation here are Apache-2.0; see `LICENSE` and `NOTICE`.
+Built on Google's open-source [LiteRT](https://github.com/google-ai-edge/LiteRT) and [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) (Apache-2.0). `libLiteRtDispatch_GoogleTensor.so` and the runtime libs are compiled/redistributed unmodified from those sources; `litert_lm_main` is built from LiteRT-LM **with the sampler-flags patch in `patches/`** applied (`APPLY_PATCHES=0` builds it unmodified). Some bundled runtime libs wrap third-party components (e.g. `libwebgpu_dawn.so` is BSD-3-Clause). This repo redistributes **no model weights, no AOT compiler, and not the device's proprietary EdgeTPU runtime** (it is loaded from the device, never bundled). Full per-artifact attribution and modification notices are in [`NOTICE`](NOTICE); the scripts/patches/docs here are Apache-2.0 (`LICENSE`).
 
 Not affiliated with or endorsed by Google.

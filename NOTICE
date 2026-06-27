@@ -3,16 +3,39 @@ litert-lm-tensor-g5-npu
 This project provides build/run scripts and documentation for compiling and
 running Google's open-source LiteRT-LM runtime on the Google Tensor G5 NPU.
 
-The binaries produced by build.sh (litert_lm_main and
-libLiteRtDispatch_GoogleTensor.so) are compiled, unmodified, from:
+Binaries distributed via the GitHub Releases of this project are compiled from:
 
   - LiteRT      https://github.com/google-ai-edge/LiteRT        (Apache-2.0)
   - LiteRT-LM   https://github.com/google-ai-edge/LiteRT-LM     (Apache-2.0)
 
-Copyright for those sources belongs to Google LLC and the respective authors.
+Specifically:
 
-This repository's own scripts and documentation are licensed under the
-Apache License, Version 2.0; see the LICENSE file.
+  - litert_lm_main
+        Built from LiteRT-LM. MODIFIED: this project applies
+        patches/0001-litert_lm_main-sampler-flags.patch, which adds
+        --sampler_type/--top_k/--top_p/--temperature command-line flags to
+        runtime/engine/litert_lm_main.cc. No other source is changed. Set
+        APPLY_PATCHES=0 in build.sh to build the unmodified upstream binary.
+
+  - libLiteRtDispatch_GoogleTensor.so
+        Built unmodified from LiteRT (@litert google_tensor dispatch source).
+
+  - lib/*.so (libLiteRt*Accelerator.so, libLiteRtTopK*Sampler.so,
+    libGemmaModelConstraintProvider.so, libwebgpu_dawn.so)
+        Redistributed unmodified from the LiteRT-LM repository's
+        prebuilt/android_arm64 directory (Apache-2.0, "The ODML Authors").
+        Some of these wrap third-party components (e.g. libwebgpu_dawn.so is
+        Google's Dawn WebGPU implementation, BSD-3-Clause); their upstream
+        copyright and license terms apply and are retained by inclusion.
+
+Copyright for the upstream sources belongs to Google LLC and the respective
+authors. This repository's own scripts, patches, and documentation are licensed
+under the Apache License, Version 2.0; see the LICENSE file.
+
+This project does NOT redistribute:
+  - any model weights (Gemma or otherwise),
+  - the Tensor SDK / AOT compiler,
+  - the device's proprietary EdgeTPU runtime (/vendor/lib64/libedgetpu_litert.so),
+    which is loaded at runtime from the device and never bundled here.
 
 This project is not affiliated with, sponsored by, or endorsed by Google.
-It redistributes no AOT compiler and no model weights.
