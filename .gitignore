@@ -1,0 +1,13 @@
+# Cloned/built LiteRT-LM source tree (large; rebuild via build.sh)
+litert-lm-src/
+
+# Models and binaries are not committed
+*.litertlm
+*.so
+litert_lm_main
+
+# Release artifacts (published via GitHub Releases, not committed)
+dist/
+
+# OS / editor
+.DS_Store

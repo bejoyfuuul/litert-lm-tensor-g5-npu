@@ -1,0 +1,18 @@
+litert-lm-tensor-g5-npu
+
+This project provides build/run scripts and documentation for compiling and
+running Google's open-source LiteRT-LM runtime on the Google Tensor G5 NPU.
+
+The binaries produced by build.sh (litert_lm_main and
+libLiteRtDispatch_GoogleTensor.so) are compiled, unmodified, from:
+
+  - LiteRT      https://github.com/google-ai-edge/LiteRT        (Apache-2.0)
+  - LiteRT-LM   https://github.com/google-ai-edge/LiteRT-LM     (Apache-2.0)
+
+Copyright for those sources belongs to Google LLC and the respective authors.
+
+This repository's own scripts and documentation are licensed under the
+Apache License, Version 2.0; see the LICENSE file.
+
+This project is not affiliated with, sponsored by, or endorsed by Google.
+It redistributes no AOT compiler and no model weights.
