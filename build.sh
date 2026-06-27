@@ -14,6 +14,11 @@ set -euo pipefail
 # with a different nightly, change this to the matching tag.
 LITERTLM_TAG="${LITERTLM_TAG:-v0.14.0-alpha.0}"
 SRC_DIR="${SRC_DIR:-$(pwd)/litert-lm-src}"
+# Apply the optional sampler-flags patch (adds --sampler_type/--top_k/--top_p/
+# --temperature to litert_lm_main). This is what the prebuilt Release binary is
+# built from. Set APPLY_PATCHES=0 to build pristine upstream instead.
+APPLY_PATCHES="${APPLY_PATCHES:-1}"
+PATCH_DIR="${PATCH_DIR:-$(pwd)/patches}"
 
 # --- host prerequisites -------------------------------------------------------
 : "${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an NDK r28b+ (e.g. \$HOME/Library/Android/sdk/ndk/<ver>)}"
@@ -38,6 +43,20 @@ cd "$SRC_DIR"
 # the final link fails with: "unknown directive: version".
 git lfs install
 git lfs pull
+
+# --- patch (optional) ---------------------------------------------------------
+# git apply is idempotent here via --reverse --check: skip if already applied.
+if [ "$APPLY_PATCHES" = "1" ] && [ -d "$PATCH_DIR" ]; then
+  for p in "$PATCH_DIR"/*.patch; do
+    [ -e "$p" ] || continue
+    if git apply --reverse --check "$p" 2>/dev/null; then
+      echo ">> patch already applied: $(basename "$p")"
+    else
+      echo ">> applying patch: $(basename "$p")"
+      git apply "$p"
+    fi
+  done
+fi
 
 # --- build --------------------------------------------------------------------
 # --action_env=HOME: an XNNPACK build-identifier genrule reads $HOME and fails

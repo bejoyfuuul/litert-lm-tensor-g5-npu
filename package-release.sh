@@ -50,10 +50,11 @@ Compatibility:
   corresponds to (2.2.0.dev tree). Models compiled with a different nightly
   may mismatch (see README "Known issues" / version matching).
 
-Run:
+Run (NPU needs an ABSOLUTE --model_path; dispatch dir = model file's parent):
   adb push litert_lm_main lib/*.so <your_model.litertlm> /data/local/tmp/litert-npu/
   adb shell "cd /data/local/tmp/litert-npu && LD_LIBRARY_PATH=. \\
-    ./litert_lm_main --backend=npu --model_path=model.litertlm --input_prompt='...'"
+    ./litert_lm_main --backend=npu \\
+    --model_path=/data/local/tmp/litert-npu/<your_model>.litertlm --input_prompt='...'"
 EOF
 
 # --- pack ---------------------------------------------------------------------

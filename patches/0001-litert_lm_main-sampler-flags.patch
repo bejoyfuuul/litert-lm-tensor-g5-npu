@@ -1,0 +1,44 @@
+diff --git a/runtime/engine/litert_lm_main.cc b/runtime/engine/litert_lm_main.cc
+index 6dae759..778c2f8 100644
+--- a/runtime/engine/litert_lm_main.cc
++++ b/runtime/engine/litert_lm_main.cc
+@@ -55,6 +55,12 @@ ABSL_FLAG(std::string, model_path, "", "Model path to use for LLM execution.");
+ ABSL_FLAG(std::string, input_prompt, "",
+           "Input prompt to use for testing LLM execution.");
+ ABSL_FLAG(std::string, input_prompt_file, "", "File path to the input prompt.");
++ABSL_FLAG(std::string, sampler_type, "",
++          "Override sampler: greedy|topk (empty = model/runtime default).");
++ABSL_FLAG(int, top_k, 40, "top-k value when sampler_type=topk.");
++ABSL_FLAG(float, top_p, 0.95, "top-p threshold when sampler_type=topk.");
++ABSL_FLAG(float, temperature, 1.0, "temperature when sampler_type=topk.");
++ABSL_FLAG(int, sampler_seed, 42, "RNG seed when sampler_type=topk.");
+ 
+ namespace {
+ 
+@@ -139,6 +145,26 @@ absl::Status MainHelper(int argc, char** argv) {
+   // Create the conversation.
+   std::unique_ptr<Conversation> conversation;
+   auto session_config = litert::lm::SessionConfig::CreateDefault();
++  const std::string sampler_type = absl::GetFlag(FLAGS_sampler_type);
++  if (!sampler_type.empty()) {
++    auto& sampler = session_config.GetMutableSamplerParams();
++    // CPU only implements the TOP_P sampler, but TopPSampler takes both k and
++    // p (top-k then top-p), so this gives topK + topP + temperature.
++    if (sampler_type == "topk") {
++      sampler.set_type(litert::lm::proto::SamplerParameters::TOP_P);
++      sampler.set_k(absl::GetFlag(FLAGS_top_k));
++      sampler.set_p(absl::GetFlag(FLAGS_top_p));
++      sampler.set_temperature(absl::GetFlag(FLAGS_temperature));
++      sampler.set_seed(absl::GetFlag(FLAGS_sampler_seed));
++    } else if (sampler_type == "greedy") {
++      sampler.set_type(litert::lm::proto::SamplerParameters::GREEDY);
++    }
++    std::cout << "sampler override: type=" << sampler_type
++              << " k=" << absl::GetFlag(FLAGS_top_k)
++              << " p=" << absl::GetFlag(FLAGS_top_p)
++              << " temp=" << absl::GetFlag(FLAGS_temperature)
++              << " seed=" << absl::GetFlag(FLAGS_sampler_seed) << std::endl;
++  }
+   ASSIGN_OR_RETURN(auto conversation_config,
+                    ConversationConfig::Builder()
+                        .SetSessionConfig(session_config)

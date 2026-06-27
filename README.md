@@ -27,7 +27,14 @@ You need: a Pixel 10 (Tensor G5), `adb`, an NDK (r28b+), and a `.litertlm` alrea
 
 ### Or skip the build: download a prebuilt runtime
 
-Prebuilt `litert_lm_main` + `libLiteRtDispatch_GoogleTensor.so` + runtime libs are attached to the [Releases](../../releases). **Each release is tagged to mirror the exact upstream LiteRT-LM version it was built from** (e.g. `v0.14.0-alpha.0`), so you can match it to the framework your model was compiled with at a glance. A `VERSIONS.txt` inside the tarball records the exact LiteRT-LM tag, `@litert` commit, Bazel, and NDK used.
+Prebuilt `litert_lm_main` + `libLiteRtDispatch_GoogleTensor.so` + runtime libs are attached to the [Releases](../../releases). **Each release is tagged to mirror the exact upstream LiteRT-LM version it was built from** (e.g. `v0.14.0-alpha.0`), so you can match it to the framework your model was compiled with at a glance. A `VERSIONS.txt` inside the tarball records the exact LiteRT-LM tag, `@litert` commit, Bazel, and NDK used. The prebuilt `litert_lm_main` includes the sampler-flags patch (see [Build](#build-buildsh)).
+
+```bash
+tar xzf litert-g5-npu-runtime-*-android-arm64.tar.gz && cd litert-g5-npu-runtime-*/
+adb push litert_lm_main lib/*.so /path/to/your_model.litertlm /data/local/tmp/litert-npu/
+adb shell "cd /data/local/tmp/litert-npu && LD_LIBRARY_PATH=. \
+  ./litert_lm_main --backend=npu --model_path=/data/local/tmp/litert-npu/your_model.litertlm --input_prompt='...'"
+```
 
 ---
 
@@ -98,7 +105,7 @@ Outputs:
 
 First build pulls in TensorFlow/XLA and takes a while (tens of minutes on an M-series Mac). See [docs/gotchas.md](docs/gotchas.md) for the failures you will likely hit (Xcode license, `$HOME`, git-lfs) and the one-line fixes.
 
-> **Sampling note.** `litert_lm_main` decodes **greedy** by default. To compare sampling, you can add `--sampler_type`/`--top_k`/`--top_p`/`--temperature` flags with a ~15-line patch to `runtime/engine/litert_lm_main.cc` (set `SessionConfig::GetMutableSamplerParams()`). Note the CPU/EdgeTPU sampler factory in this tree only implements **TOP_P** (TOP_K and explicit GREEDY return `UNIMPLEMENTED`); `TopPSampler` takes both `k` and `p`, so route a top-k request through TOP_P. Sampling does **not** rescue garbage output — corrupted logits produce garbage under greedy *and* sampling identically.
+> **Sampling note.** Upstream `litert_lm_main` decodes **greedy** only. `build.sh` applies [`patches/0001-litert_lm_main-sampler-flags.patch`](patches/) (a ~15-line patch setting `SessionConfig::GetMutableSamplerParams()`) to add `--sampler_type`/`--top_k`/`--top_p`/`--temperature` — this is also what the prebuilt Release binary contains. Set `APPLY_PATCHES=0` to build pristine upstream instead. Note the CPU/EdgeTPU sampler factory in this tree only implements **TOP_P** (TOP_K and explicit GREEDY return `UNIMPLEMENTED`); `TopPSampler` takes both `k` and `p`, so route a top-k request through TOP_P. Sampling does **not** rescue garbage output — corrupted logits produce garbage under greedy *and* sampling identically.
 
 ---
 
@@ -165,9 +172,10 @@ The built binaries are pinned to one nightly `@litert` commit. They only match m
 ## What's in this repo
 
 ```
-build.sh            # clone + build litert_lm_main + dispatch_api_so
+build.sh            # clone + apply patches + build litert_lm_main + dispatch_api_so
 run.sh              # push to device + run on NPU (absolute model_path)
 package-release.sh  # bundle built artifacts into a versioned release tarball
+patches/            # optional source patches build.sh applies (sampler flags)
 docs/gotchas.md     # the build/run failures you'll hit, with fixes
 LICENSE             # Apache-2.0 (this repo's scripts/docs)
 NOTICE              # attribution for LiteRT / LiteRT-LM
